@@ -6,7 +6,7 @@ import { printElement } from "../../lib/printing.js";
 import { Download, Printer } from "lucide-react";
 import { useApp } from "../../context/AppContext.jsx";
 import { useData } from "../../hooks/useData.js";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { uid } from "../../lib/format.js";
 import { Modal } from "../../components/ui/Modal.jsx";
 import { Loading } from "../../components/ui/Loading.jsx";
@@ -16,7 +16,7 @@ import { Button } from "../../components/ui/Button.jsx";
 import { api } from "../../lib/api.js";
 import { Field } from "../../components/ui/Field.jsx";
 
-export function Invoice({ id, onClose }) {
+export function Invoice({ id, onClose, initialAction }) {
   const { settings, user, notify } = useApp(),
     { data: d, loading, error, load } = useData("/documents/" + id);
   const [action, setAction] = useState(null),
@@ -28,6 +28,8 @@ export function Invoice({ id, onClose }) {
   const receiptRef = useRef(null);
   const [exporting, setExporting] = useState(false);
   const [paper, setPaper] = useState(null);
+  const autoOutput=useRef(false);
+  useEffect(()=>{if(d&&initialAction&&!autoOutput.current){autoOutput.current=true;outputInvoice(initialAction);}},[d]);
   if (loading && !d)
     return (
       <Modal title="Invoice" onClose={onClose}>
@@ -45,7 +47,7 @@ export function Invoice({ id, onClose }) {
       0,
     ),
     returned = d.returns.reduce((s, r) => s + Number(r.amount), 0),
-    due = d.status === "cancelled" ? 0 : Number(d.total) - returned - paid;
+    due = d.status === "cancelled" ? 0 : Number(d.total) - Number(d.return_credit||0) - returned - paid;
   const open = (a) => {
     actionKey.current = uid();
     setAction(a);
@@ -62,6 +64,7 @@ export function Invoice({ id, onClose }) {
   };
   const outputSettings = {
     ...settings,
+    ...(d.shop_snapshot||{}),
     paper: paper || settings.paper || "A4",
   };
   const outputInvoice = async (mode) => {
@@ -72,7 +75,7 @@ export function Invoice({ id, onClose }) {
       const result = await api("/documents/" + id + "/print", {
         method: "POST",
       });
-      flushSync(() => setDuplicate(result.duplicate));
+      flushSync(() => setDuplicate(mode === "copy" || result.duplicate));
       if (pdfModule)
         pdfModule.downloadInvoice(d, outputSettings, result.duplicate);
       else
@@ -122,8 +125,10 @@ export function Invoice({ id, onClose }) {
               disabled={exporting}
               onClick={() => outputInvoice("print")}
             >
-              Print receipt
+              Print Bill
             </Button>
+            <Button variant="secondary" disabled={exporting} onClick={()=>outputInvoice('copy')}>Copy Bill</Button>
+            <Button variant="secondary" onClick={()=>receiptRef.current.scrollIntoView({behavior:'smooth'})}>View Full Bill</Button>
           </>
         )}
         {d.status === "completed" && (

@@ -23,7 +23,7 @@ export const nav = [
   [
     "Overview",
     [
-      ["dashboard", "Overview", LayoutDashboard, null],
+      ["dashboard", "Overview", LayoutDashboard, "admin"],
       ["pos", "Point of sale", ShoppingCart, "sales"],
     ],
   ],
@@ -31,6 +31,7 @@ export const nav = [
     "Manage",
     [
       ["products", "Products", Shirt, null],
+      ["stickers", "Rate Sticker", Tag, "admin"],
       ["inventory", "Inventory", Boxes, "stock"],
       ["sales", "Sales & invoices", Receipt, "sales"],
       ["purchases", "Purchases", ShoppingBag, "purchases"],
@@ -41,8 +42,7 @@ export const nav = [
   [
     "Finance",
     [
-      ["returns", "Returns & refunds", RotateCcw, "returns"],
-      ["payments", "Payments", Wallet, "reports"],
+      ["returns", "Sales Return", RotateCcw, "returns"],
       ["expenses", "Expenses", ArrowDownLeft, "expenses"],
       ["reports", "Reports", ChartNoAxesCombined, "reports"],
     ],

@@ -5,7 +5,7 @@ import { Button } from "../../../components/ui/Button.jsx";
 import React from "react";
 
 export function BillReviewDialog({
-  kind,
+  kind, billInfo, billDate, subtotal, tax, discount, roundOff, credit, cancel,
   busy,
   setPreview,
   lines,
@@ -14,7 +14,9 @@ export function BillReviewDialog({
   complete,
 }) {
   return (
-    <Modal title={"Confirm " + kind} onClose={() => !busy && setPreview(false)}>
+    <Modal title={kind === "sale" ? "Print & Confirm Bill" : "Confirm purchase"} onClose={() => !busy && setPreview(false)}>
+      <p>{billInfo?.number} ? {billDate?.toLocaleString("en-IN")}</p>
+      <p>Total Amount: {fmt(subtotal)} ? GST: {fmt(tax)} ? Discount: {fmt(discount)} ? Round Off: {fmt(roundOff)} ? Return Bill Adjustment: {fmt(credit)}</p>
       <div className="info-note">
         {kind === "sale"
           ? "Completing this bill reduces stock and records the selected demo payments."
@@ -36,15 +38,16 @@ export function BillReviewDialog({
         Payment recorded: {fmt(paid)} · Balance: {fmt(total - paid)}
       </p>
       <div className="modal-actions">
+        <Button variant="danger" disabled={busy} onClick={cancel}>Cancel Bill</Button>
         <Button
           variant="secondary"
           disabled={busy}
           onClick={() => setPreview(false)}
         >
-          Back
+          Edit Bill
         </Button>
         <Button disabled={busy} onClick={complete}>
-          {busy ? "Saving…" : "Confirm & complete"}
+          {busy ? "Saving…" : "Confirm & Print"}
         </Button>
       </div>
     </Modal>

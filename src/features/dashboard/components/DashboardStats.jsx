@@ -10,7 +10,7 @@ export function DashboardStats({ cards }) {
             <span>{label}</span>
             <Icon size={18} />
           </div>
-          <strong>{count ? value || 0 : fmt(value)}</strong>
+          <strong>{value == null ? "Unavailable" : count ? value : fmt(value)}</strong>
           <small>{sub}</small>
         </div>
       ))}

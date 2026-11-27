@@ -37,7 +37,7 @@ export function InvoiceItems({ items, thermal = false }) {
       <thead>
         <tr>
           <th>Product / code</th>
-          <th>HSN</th>
+          <th>Size</th>
           <th>Qty (pcs)</th>
           <th>Unit price</th>
           <th>Discount</th>
@@ -52,7 +52,7 @@ export function InvoiceItems({ items, thermal = false }) {
               <strong>{i.product_name}</strong>
               <small>{i.product_code}</small>
             </td>
-            <td>{i.hsn || "—"}</td>
+            <td>{i.size || "—"}</td>
             <td>
               {i.quantity}
               {i.returned > 0 && <small>{i.returned} returned</small>}

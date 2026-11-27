@@ -5,17 +5,17 @@ import { api } from "../../lib/api.js";
 import { LogOut } from "lucide-react";
 import React from "react";
 
-export function Sidebar({ mobile, user, go, page, setUser }) {
+export function Sidebar({ mobile, user, go, page, setUser, collapsed, toggle }) {
   return (
     <aside className={mobile ? "sidebar open" : "sidebar"}>
-      <div className="brand">
+      <button className="brand" onClick={toggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed}>
         <span className="brand-icon">
           t<span>l</span>
         </span>
         <div>
           thread & ledger<small>RETAIL WORKSPACE</small>
         </div>
-      </div>
+      </button>
       <div className="shop-switch">
         <span className="shop-avatar">TL</span>
         <div>
@@ -38,6 +38,8 @@ export function Sidebar({ mobile, user, go, page, setUser }) {
               .map(([key, label, Icon]) => (
                 <button
                   key={key}
+                  title={label}
+                  aria-label={label}
                   onClick={() => go(key)}
                   className={page === key ? "nav-item active" : "nav-item"}
                 >

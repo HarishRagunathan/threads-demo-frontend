@@ -1,6 +1,6 @@
 import { Modal } from "../../../components/ui/Modal.jsx";
 import { ErrorBox } from "../../../components/ui/ErrorBox.jsx";
-import { date, uid } from "../../../lib/format.js";
+import { date, fmt, uid } from "../../../lib/format.js";
 import { Button } from "../../../components/ui/Button.jsx";
 import { api } from "../../../lib/api.js";
 import { Trash2 } from "lucide-react";
@@ -16,6 +16,7 @@ export function HeldBillsDialog({
   setHeldId,
   setPayments,
   submissionKey,
+  restore,
 }) {
   return (
     <Modal title="Held bills" onClose={() => setShowHeld(false)}>
@@ -24,7 +25,7 @@ export function HeldBillsDialog({
         held.data.map((h) => (
           <div className="held-row" key={h.id}>
             <div>
-              <strong>{h.label}</strong>
+              <strong>{h.label} ? {fmt(h.data.total||0)}</strong>
               <small>
                 {date(h.created_at)} · {h.data.items.length} lines
               </small>
@@ -39,6 +40,7 @@ export function HeldBillsDialog({
                 setHeldId(h.id);
                 setPayments([{ method: "Cash", amount: "", reference: "" }]);
                 submissionKey.current = uid();
+                restore?.(h.data);
                 setShowHeld(false);
               }}
             >

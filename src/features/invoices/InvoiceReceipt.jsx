@@ -3,6 +3,7 @@ import React from "react";
 import { Badge } from "../../components/ui/Badge.jsx";
 import { date, fmt } from "../../lib/format.js";
 import { invoiceTotals } from "./invoiceTotals.js";
+import { qrData, upiUri } from "../../lib/qr.js";
 
 export function InvoiceReceipt({ invoice: d, settings, duplicate = false }) {
   const { paid, returned, due } = invoiceTotals(d);
@@ -37,7 +38,7 @@ export function InvoiceReceipt({ invoice: d, settings, duplicate = false }) {
       </div>
       <p className="invoice-party">
         <strong>{d.kind === "sale" ? "Customer" : "Supplier"}:</strong>{" "}
-        {d.party || "Walk-in customer"}
+        {d.party || "Walk-in customer"} {d.mobile || d.party_snapshot?.mobile || ""}
         {d.staff && (
           <>
             <br />
@@ -74,10 +75,13 @@ export function InvoiceReceipt({ invoice: d, settings, duplicate = false }) {
             </div>
           </>
         )}
+        {Number(d.bill_discount)>0&&<div><span>Discount ({d.discount_percent}%)</span><strong>?{fmt(d.bill_discount)}</strong></div>}
+        {Number(d.round_off)!==0&&<div><span>Round Off</span><strong>{fmt(d.round_off)}</strong></div>}
         <div className="grand-total">
           <span>Total</span>
           <strong>{fmt(d.total)}</strong>
         </div>
+        {Number(d.return_credit)>0&&<div><span>Return Bill Adjustment</span><strong>?{fmt(d.return_credit)}</strong></div>}
         <div>
           <span>Returns</span>
           <strong>{fmt(returned)}</strong>
@@ -92,6 +96,7 @@ export function InvoiceReceipt({ invoice: d, settings, duplicate = false }) {
         </div>
       </div>
       <div className="invoice-footer">
+        {upiUri(d) && <div><strong>Payment Mode: UPI</strong><br/><img width="160" height="160" src={qrData(upiUri(d))} alt="UPI QR code for exact bill total"/><p>{d.upi.id} · Amount: {fmt(d.total)}</p>{d.payments.filter(p=>p.method==='UPI').map(p=><p key={p.id}>Transaction ID: {p.reference||'Not supplied'} · Recorded Amount: {fmt(p.amount)} (manually recorded)</p>)}</div>}
         {settings.footer}
         <br />
         All payments are demo records. No actual payment processing.

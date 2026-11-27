@@ -1,5 +1,6 @@
 import React from "react";
 import { Records } from "../records/RecordsPage.jsx";
+import { CustomerManager } from "./CustomerManager.jsx";
 
 const config = {
   title: "Customers",
@@ -14,5 +15,5 @@ const config = {
 };
 
 export function CustomersPage() {
-  return <Records type="customers" config={config} />;
+  return <CustomerManager />;
 }

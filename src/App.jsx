@@ -17,6 +17,7 @@ export function App() {
     [mobile, setMobile] = useState(false),
     [toast, setToast] = useState("");
   const [settings, setSettings] = useState({});
+  const [collapsed, setCollapsed] = useState(false);
   const [sessionMessage, setSessionMessage] = useState("");
   const timer = useRef();
   useEffect(() => {
@@ -33,7 +34,7 @@ export function App() {
   }, []);
   useEffect(() => {
     api("/auth/me")
-      .then(setUser)
+      .then((u) => { setUser(u); setPage(u.role === "admin" ? "dashboard" : "pos"); })
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);
@@ -60,15 +61,17 @@ export function App() {
         onLogin={(u) => {
           setSessionMessage("");
           setUser(u);
-          setPage("dashboard");
+          setPage(u.role === "admin" ? "dashboard" : "pos");
         }}
       />
     );
   const Page = pages[page] || pages.dashboard;
   return (
     <Ctx.Provider value={{ user, settings, setSettings, notify, go, setUser }}>
-      <div className="app">
+      <div className={"app" + (collapsed ? " sidebar-collapsed" : "")}>
         <Sidebar
+          collapsed={collapsed}
+          toggle={() => setCollapsed(!collapsed)}
           mobile={mobile}
           user={user}
           go={go}

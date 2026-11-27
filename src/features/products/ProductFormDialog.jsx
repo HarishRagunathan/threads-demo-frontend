@@ -32,7 +32,7 @@ export function ProductFormDialog({
           try {
             await api("/products" + (edit.id ? "/" + edit.id : ""), {
               method: edit.id ? "PUT" : "POST",
-              body: edit,
+              body: { ...edit, unit:edit.unit||"Pcs",meter:edit.meter ? Number(edit.meter):null },
             });
             setEdit(null);
             load();
@@ -89,7 +89,7 @@ export function ProductFormDialog({
                       : e.target.value,
                   })
                 }
-                required={["name", "purchase_price", "selling_price"].includes(
+                required={["name", "category_id", "barcode", "opening_stock", "gst_rate", "purchase_price", "selling_price"].includes(
                   key,
                 )}
                 min={type === "number" ? 0 : undefined}

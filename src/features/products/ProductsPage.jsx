@@ -1,3 +1,6 @@
+import { ProductDetails } from "./ProductDetails.jsx";
+import { Modal } from "../../components/ui/Modal.jsx";
+import { useLiveData } from "../../hooks/useLiveData.js";
 import { ProductFormDialog } from "./ProductFormDialog.jsx";
 import { useApp } from "../../context/AppContext.jsx";
 import { useData } from "../../hooks/useData.js";
@@ -18,7 +21,7 @@ import { generateBarcodeValue } from "../barcodes/barcodeUtils.js";
 
 export function Products() {
   const { user, notify } = useApp(),
-    { data, loading, error, load } = useData("/products"),
+    { data, loading, error, load } = useLiveData("/products"),
     categories = useData("/categories"),
     brands = useData("/brands");
   const [search, setSearch] = useState(""),
@@ -27,8 +30,11 @@ export function Products() {
     [barcode, setBarcode] = useState(null),
     [formError, setFormError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [status,setStatus]=useState('all'),[summary,setSummary]=useState(null),[detail,setDetail]=useState(null);
+  const groups={all:data||[],active:(data||[]).filter(p=>p.active),low:(data||[]).filter(p=>p.active&&p.stock>0&&p.stock<=p.min_stock),out:(data||[]).filter(p=>p.active&&Number(p.stock)===0)};
+  const labels={all:'Total Products',active:'Active Products',low:'Low Stock Products',out:'Out of Stock Products'};
   const file = useRef();
-  const rows = (data || []).filter(
+  const rows = groups[status].filter(
     (p) =>
       (!category || p.category_id === Number(category)) &&
       (p.name + " " + p.code + " " + p.barcode)
@@ -43,6 +49,10 @@ export function Products() {
     ["brand_id", "Brand", "brand"],
     ["purchase_price", "Purchase price", "number"],
     ["selling_price", "Retail selling price / piece", "number"],
+    ["unit", "Unit (Pcs, Kg, Meter, Box, Other)", "text"],
+    ["discount_percent", "Discount %", "number"],
+    ["meter", "Meter (blouse products)", "number"],
+    ["size", "Size", "text"],
     ["gst_rate", "Demo GST %", "number"],
     ["hsn", "HSN code · demo", "text"],
     ["opening_stock", "Opening stock", "number"],
@@ -141,6 +151,9 @@ export function Products() {
         )}
       </PageTitle>
       <ErrorBox error={error} />
+      <div className="stats">{Object.entries(labels).map(([k,label])=><button className="summary-button" key={k} onClick={()=>k==='all'?setStatus('all'):setSummary(k)}>{label}<strong>{groups[k].length}</strong></button>)}</div>
+      {summary&&<Modal title={labels[summary]+' ('+groups[summary].length+')'} onClose={()=>setSummary(null)}><Table rows={groups[summary]} columns={[{key:'serial',label:'S.No.',render:p=>groups[summary].indexOf(p)+1},{key:'name',label:'Product Name'},{key:'category',label:'Category'},{key:'stock',label:'Available Stock',render:p=><Badge tone={p.stock<=p.min_stock?'amber':'green'}>{p.stock}</Badge>}]}/><Button onClick={()=>{setStatus(summary);setSummary(null);}}>View All {labels[summary]}</Button></Modal>}
+      {detail&&<ProductDetails product={detail} onClose={()=>setDetail(null)}/>}
       <section className="panel">
         <div className="toolbar">
           <div className="search">
@@ -169,7 +182,11 @@ export function Products() {
         ) : (
           <Table
             rows={rows}
+            adjustable
+            onRow={can(user,"products") ? p=>setDetail(p) : undefined}
             columns={[
+              {key:"serial",label:"S.No.",render:p=>rows.indexOf(p)+1},
+              {key:"brand",label:"Brand"},
               {
                 key: "name",
                 label: "Product",
@@ -209,13 +226,13 @@ export function Products() {
               {
                 key: "active",
                 label: "Status",
-                render: (p) => (p.active ? "Active" : "Inactive"),
+                render: (p) => !p.active ? "Inactive" : Number(p.stock)===0 ? "Out of Stock" : p.stock<=p.min_stock ? "Low Stock" : "Active",
               },
               {
                 key: "actions",
                 label: "",
                 render: (p) => (
-                  <div className="row-actions">
+                  <div className="row-actions" onClick={e=>e.stopPropagation()}>
                     <button
                       className="text-button"
                       title="Generate, download or print barcode labels"

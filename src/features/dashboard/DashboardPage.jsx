@@ -2,7 +2,8 @@ import { QuickActions } from "./components/QuickActions.jsx";
 import { SalesPerformance } from "./components/SalesPerformance.jsx";
 import { DashboardStats } from "./components/DashboardStats.jsx";
 import { useApp } from "../../context/AppContext.jsx";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useLiveData } from "../../hooks/useLiveData.js";
 import { today, fmt } from "../../lib/format.js";
 import { useData } from "../../hooks/useData.js";
 import { Loading } from "../../components/ui/Loading.jsx";
@@ -29,33 +30,26 @@ import { Empty } from "../../components/ui/Empty.jsx";
 export function Dashboard() {
   const { user, go } = useApp();
   const [day, setDay] = useState(today());
-  const { data, loading, error } = useData("/dashboard?date=" + day);
+  const [historical, setHistorical] = useState(false);
+  useEffect(() => { const timer = setInterval(() => { if (!historical) setDay(today()); }, 1000); return () => clearInterval(timer); }, [historical]);
+  const { data, loading, error } = useLiveData("/dashboard?date=" + day);
   if (loading && !data) return <Loading />;
   if (error) return <ErrorBox error={error} />;
-  const s = data?.summary || {};
+  if (!data?.summary || !Array.isArray(data.chart))
+    return <ErrorBox error="Dashboard data is unavailable. Please reload." />;
+  const s = data.summary;
   const admin = user.role === "admin" || can(user, "reports");
   const cards = [
-    ["Sales", s.sales, Receipt, "Revenue for selected day"],
-    ["Bills completed", s.bills, ShoppingBag, "Completed invoices", true],
-    ...(admin
-      ? [
-          ["Purchases", s.purchases, Truck, "Stock received"],
-          ["Expenses", s.expenses, Wallet, "Recorded expenses"],
-          ["Stock value", s.stock_value, Boxes, "At weighted-average cost"],
-        ]
-      : []),
+    [historical ? "Sales" : "Today's Sales", s.sales, Receipt, `${s.bills} completed bills`],
+    [historical ? "Profit" : "Today's Profit", s.profit, Wallet, "Sales excluding tax less recorded product cost"],
+    [historical ? "Average Bill Value" : "Today's Average Bill Value", s.average_bill, ShoppingBag, "Sales divided by completed bills"],
+    [historical ? "Total Customers" : "Total Customers Today", s.customers, Truck, `${s.new_customers} new · ${s.returning_customers} returning · ${s.walk_ins} walk-in visits`, true],
   ];
-  const chart = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(day + "T12:00:00");
-    d.setDate(d.getDate() - 6 + i);
-    const key = d.toISOString().slice(0, 10);
-    return {
-      label: d.toLocaleDateString("en-IN", { weekday: "short" }),
-      total: Number(
-        data?.chart.find((c) => c.day.slice(0, 10) === key)?.total || 0,
-      ),
-    };
-  });
+  const chart = data.chart.map((entry) => ({
+    label: new Date(entry.day.slice(0, 10) + "T12:00:00+05:30")
+      .toLocaleDateString("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" }),
+    total: Number(entry.total),
+  }));
   const max = Math.max(...chart.map((c) => c.total), 100);
   return (
     <>
@@ -67,7 +61,8 @@ export function Dashboard() {
           aria-label="Dashboard date"
           type="date"
           value={day}
-          onChange={(e) => setDay(e.target.value)}
+          max={today()}
+          onChange={(e) => { if (e.target.value) { setDay(e.target.value); setHistorical(e.target.value !== today()); } }}
         />
         {can(user, "sales") && (
           <Button icon={Plus} onClick={() => go("pos")}>

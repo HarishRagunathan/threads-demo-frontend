@@ -13,6 +13,6 @@ export function invoiceTotals(invoice) {
   const due =
     invoice.status === "cancelled"
       ? 0
-      : Math.round((Number(invoice.total) - returned - paid) * 100) / 100;
+      : Math.round((Number(invoice.total) - Number(invoice.return_credit||0) - returned - paid) * 100) / 100;
   return { paid, returned, due };
 }
