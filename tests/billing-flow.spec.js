@@ -121,19 +121,19 @@ test("customer-required billing, remembered selections, generated bill and edit"
     .click();
   await expect(page.getByRole("alert")).toContainText("Select a customer");
   expect(submitted).toBe(0);
-  await page
-    .getByRole("combobox", { name: "Select customer", exact: true })
-    .selectOption("1");
+  await page.getByRole("combobox", {name:"Search customer",exact:true}).fill("Ash");
+  await page.getByRole("option", {name:/Asha/}).click();
   await expect(page.locator(".pos-info-cards")).toContainText("Chennai");
+  await expect(page.getByRole("heading",{name:"Current bill",exact:true})).toHaveCount(0);
+  await page.screenshot({path:"test-results/pos-redesign.png",fullPage:true});
   await page
     .getByRole("button", { name: "Deselect customer", exact: true })
     .click();
   await expect(
-    page.getByRole("combobox", { name: "Select customer", exact: true }),
+    page.getByRole("combobox", { name: "Search customer", exact: true }),
   ).toHaveValue("");
-  await page
-    .getByRole("combobox", { name: "Select customer", exact: true })
-    .selectOption("1");
+  await page.getByRole("combobox", {name:"Search customer",exact:true}).fill("Ash");
+  await page.getByRole("option", {name:/Asha/}).click();
   await page
     .getByRole("button", { name: "Bill the product", exact: true })
     .click();
@@ -151,9 +151,7 @@ test("customer-required billing, remembered selections, generated bill and edit"
   await expect(
     page.getByRole("button", { name: "Save edited bill", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("combobox", { name: "Select customer", exact: true }),
-  ).toHaveValue("1");
+  await expect(page.locator(".customer-details")).toContainText("Asha");
   await page.getByLabel("Qty", { exact: true }).fill("2");
   await page
     .getByRole("button", { name: "Save edited bill", exact: true })
@@ -189,9 +187,7 @@ test("customer-required billing, remembered selections, generated bill and edit"
   await dialog
     .getByRole("button", { name: "Save customer", exact: true })
     .click();
-  await expect(
-    page.getByRole("combobox", { name: "Select customer", exact: true }),
-  ).toHaveValue("2");
+  await expect(page.locator(".customer-details")).toContainText("Meena");
   await page
     .locator("nav")
     .getByRole("button", { name: "Billing setup", exact: true })

@@ -1,3 +1,4 @@
+import { CustomerSearch } from "./components/CustomerSearch.jsx";
 import { Modal } from "../../components/ui/Modal.jsx";
 import { QuickSupplierDialog } from "../suppliers/QuickSupplierDialog.jsx";
 import { PaymentPanel } from "./components/PaymentPanel.jsx";
@@ -414,10 +415,18 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
       {kind === "sale" && (
         <ol className="pos-steps" aria-label="Billing steps">
           <li aria-current={step === 1 ? "step" : undefined}>
-            1. Add products
+            <span className="step-number">{step === 2 ? "\u2713" : "1"}</span>
+            <div>
+              <strong>Add products</strong>
+              <small>Customer and bill details</small>
+            </div>
           </li>
           <li aria-current={step === 2 ? "step" : undefined}>
-            2. Generated bill
+            <span className="step-number">2</span>
+            <div>
+              <strong>Generated bill</strong>
+              <small>Review and download</small>
+            </div>
           </li>
         </ol>
       )}
@@ -441,10 +450,13 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
       )}
       <div hidden={step !== 1}>
         <div className="pos-info-cards">
-          <section className="panel checkout-body">
-            <h2>Bill details</h2>
-            <div className="detail-grid">
-              <div>
+          <section className="panel pos-info-card">
+            <header>
+              <h2>Bill details</h2>
+              <p>Your counter and billing information</p>
+            </header>
+            <div className="bill-fields">
+              <div className="bill-number">
                 <small>Bill No.</small>
                 <strong>
                   {editing?.number || billInfo?.number || "Assigned on save"}
@@ -485,44 +497,36 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
             )}
           </section>
           {kind === "sale" && (
-            <section className="panel checkout-body">
-              <h2>Customer</h2>
-              <Field
-                label="Find customer by name or mobile"
+            <section className="panel pos-info-card">
+              <header>
+                <h2>Customer</h2>
+                <p>Find an existing customer or create a new one</p>
+              </header>
+              <CustomerSearch
+                customers={parties.data || []}
                 value={mobileSearch}
-                onChange={(e) => setMobileSearch(e.target.value)}
+                onChange={(value) => {
+                  setMobileSearch(value);
+                  setParty("");
+                }}
+                onSelect={(c) => {
+                  setError("");
+                  setParty(c.id);
+                  setMobileSearch(c.name + " - " + c.mobile);
+                }}
               />
-              <Field
-                label="Select customer"
-                value={party}
-                options={[
-                  { value: "", label: "Select a saved customer" },
-                  ...(parties.data || [])
-                    .filter(
-                      (c) =>
-                        c.active &&
-                        (String(c.id) === String(party) ||
-                          (c.name + " " + c.mobile)
-                            .toLowerCase()
-                            .includes(mobileSearch.toLowerCase())),
-                    )
-                    .map((c) => ({
-                      value: c.id,
-                      label: c.name + " - " + c.mobile,
-                    })),
-                ]}
-                onChange={(e) => setParty(e.target.value)}
-              />
-              <div className="row-actions">
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setParty("");
-                    setMobileSearch("");
-                  }}
-                >
-                  Deselect customer
-                </Button>
+              <div className="row-actions customer-actions">
+                {selectedCustomer && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setParty("");
+                      setMobileSearch("");
+                    }}
+                  >
+                    Deselect customer
+                  </Button>
+                )}
                 {can(user, "customers") && (
                   <Button
                     onClick={() =>
@@ -539,7 +543,7 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
                 )}
               </div>
               {selectedCustomer ? (
-                <div className="detail-grid">
+                <div className="customer-details">
                   <div>
                     <small>Name</small>
                     {selectedCustomer.name}
@@ -588,17 +592,23 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
               kind={kind}
             />
           )}
-          <section className="panel checkout">
-            <div className="panel-heading">
-              <div>
-                <h2>{kind === "sale" ? "Current bill" : "Purchase entry"}</h2>
-                <p>
-                  {cart.length} items in your{" "}
-                  {kind === "sale" ? "basket" : "delivery"}
-                </p>
+          <section
+            className={
+              kind === "sale" ? "pos-billing-footer" : "panel checkout"
+            }
+          >
+            {kind === "purchase" && (
+              <div className="panel-heading">
+                <div>
+                  <h2>Purchase entry</h2>
+                  <p>
+                    {cart.length} items in your{" "}
+                    {kind === "sale" ? "basket" : "delivery"}
+                  </p>
+                </div>
+                <ShoppingBag size={20} />
               </div>
-              <ShoppingBag size={20} />
-            </div>
+            )}
             <div className="checkout-body">
               {kind === "purchase" && (
                 <>
@@ -704,55 +714,61 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
                   user={user}
                 />
               )}
-              <Field
-                label="Discount Percentage (after GST)"
-                type="number"
-                min="0"
-                max="100"
-                disabled={!can(user, "discounts")}
-                value={discountPercent}
-                onChange={(e) => setDiscountPercent(e.target.value)}
-              />
-              <Field
-                label="Round Off adjustment"
-                type="number"
-                step="0.01"
-                min="-1000"
-                max="1000"
-                disabled={!can(user, "discounts")}
-                value={roundOff}
-                onChange={(e) => setRoundOff(e.target.value)}
-              />
-              {kind === "sale" && (
-                <>
+              <details className="billing-adjustments" open={kind === "purchase" ? true : undefined}>
+                <summary>Discount, rounding and return credit</summary>
+                <div className="adjustment-fields">
                   <Field
-                    label="Return Bill Number"
-                    placeholder="-"
-                    value={returnNumber}
-                    onChange={(e) => {
-                      setReturnNumber(e.target.value);
-                      setReturnCredit(null);
-                    }}
+                    label="Discount Percentage (after GST)"
+                    type="number"
+                    min="0"
+                    max="100"
+                    disabled={!can(user, "discounts")}
+                    value={discountPercent}
+                    onChange={(e) => setDiscountPercent(e.target.value)}
                   />
-                  <Button
-                    variant="secondary"
-                    onClick={async () => {
-                      try {
-                        const credit = await api(
-                          "/return-credit?number=" +
-                            encodeURIComponent(returnNumber.trim()),
-                        );
-                        setReturnCredit(credit);
-                        if (credit.customer_id) setParty(credit.customer_id);
-                      } catch (e) {
-                        setError(e.message);
-                      }
-                    }}
-                  >
-                    Fetch return credit
-                  </Button>
-                </>
-              )}
+                  <Field
+                    label="Round Off adjustment"
+                    type="number"
+                    step="0.01"
+                    min="-1000"
+                    max="1000"
+                    disabled={!can(user, "discounts")}
+                    value={roundOff}
+                    onChange={(e) => setRoundOff(e.target.value)}
+                  />
+                  {kind === "sale" && (
+                    <>
+                      <Field
+                        label="Return Bill Number"
+                        placeholder="-"
+                        value={returnNumber}
+                        onChange={(e) => {
+                          setReturnNumber(e.target.value);
+                          setReturnCredit(null);
+                        }}
+                      />
+                      <Button
+                        variant="secondary"
+                        onClick={async () => {
+                          try {
+                            const credit = await api(
+                              "/return-credit?number=" +
+                                encodeURIComponent(returnNumber.trim()),
+                            );
+                            setReturnCredit(credit);
+                            if (credit.customer_id)
+                              setParty(credit.customer_id);
+                          } catch (e) {
+                            setError(e.message);
+                          }
+                        }}
+                      >
+                        Fetch return credit
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </details>
               <p>
                 Discount: {fmt(billDiscount)} | Round Off: {fmt(roundOff)}
               </p>
@@ -770,26 +786,29 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
                 tax={tax}
                 total={total}
               />
-              {editing ? (
-                <p>
-                  Existing payments are retained. Record any additional payment
-                  from the saved bill.
-                </p>
-              ) : (
-                <PaymentPanel
-                  payments={billPayments}
-                  setPayments={changePayments}
-                  onFullPayment={fillFullPayment}
-                  onMethodChange={changeMethod}
-                  onReferenceChange={changeReference}
-                  automaticPayment={automaticPayment}
-                  total={total}
-                  paid={paid}
-                  cashAmount={cashAmount}
-                  cash={cash}
-                  setCash={setCash}
-                />
-              )}{" "}
+              <details className="billing-payment" open={kind === "purchase" ? true : undefined}>
+                <summary>Payment details</summary>
+                {editing ? (
+                  <p>
+                    Existing payments are retained. Record any additional
+                    payment from the saved bill.
+                  </p>
+                ) : (
+                  <PaymentPanel
+                    payments={billPayments}
+                    setPayments={changePayments}
+                    onFullPayment={fillFullPayment}
+                    onMethodChange={changeMethod}
+                    onReferenceChange={changeReference}
+                    automaticPayment={automaticPayment}
+                    total={total}
+                    paid={paid}
+                    cashAmount={cashAmount}
+                    cash={cash}
+                    setCash={setCash}
+                  />
+                )}{" "}
+              </details>
               <div className="checkout-actions">
                 {kind === "sale" && (
                   <Button
