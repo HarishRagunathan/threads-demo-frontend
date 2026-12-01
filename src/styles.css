@@ -1754,3 +1754,10 @@ tr:last-child td {
 .supplier-layout { display: grid; grid-template-columns: minmax(300px,1fr) minmax(430px,1.2fr); gap: 20px; align-items: start; }
 .supplier-profile { min-width: 0; }
 @media(max-width:1100px) { .supplier-layout { grid-template-columns: 1fr; } }
+/* The required nine-column product table uses the full counter width. */
+.pos-layout.scan-only { grid-template-columns: minmax(0, 1fr); }
+.pos-layout.scan-only .checkout { width: min(100%, 680px); justify-self: end; }
+.pos-product-table { overflow-x: auto; }
+.pos-product-table table { min-width: 850px; }
+.pos-product-table .billing-product-image { width: 40px; height: 40px; }
+.modal.drawer { margin-left: auto; margin-right: 0; width: min(760px,100%); max-height: 94vh; }

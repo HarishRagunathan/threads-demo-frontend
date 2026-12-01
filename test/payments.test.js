@@ -2,10 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   resolvePayments,
-  walkInPaymentError,
+  customerPaymentError,
 } from "../src/features/pos/paymentState.js";
 
-test("default cash payment covers the entire walk-in bill without manual amount entry", () => {
+test("default cash payment covers the entire bill without manual amount entry", () => {
   const payments = resolvePayments(
     [{ method: "Cash", amount: "", reference: "" }],
     1048.95,
@@ -15,9 +15,9 @@ test("default cash payment covers the entire walk-in bill without manual amount 
     { method: "Cash", amount: 1048.95, reference: "" },
   ]);
   assert.equal(
-    walkInPaymentError({
+    customerPaymentError({
       kind: "sale",
-      customerId: null,
+      customerId: 1,
       total: 1048.95,
       paid: payments[0].amount,
     }),
@@ -37,16 +37,16 @@ test("manual split and partial payments are never silently topped up", () => {
   ];
   assert.equal(resolvePayments(split, 1048.95, false), split);
   assert.match(
-    walkInPaymentError({
+    customerPaymentError({
       kind: "sale",
       customerId: null,
       total: 1048.95,
       paid: 300,
     }),
-    /paid in full/,
+    /select a customer/,
   );
   assert.equal(
-    walkInPaymentError({
+    customerPaymentError({
       kind: "sale",
       customerId: 1,
       total: 1048.95,
@@ -55,18 +55,18 @@ test("manual split and partial payments are never silently topped up", () => {
     "",
   );
 });
-test("fully paid walk-in split payment and zero-total bills need no named customer", () => {
+test("fully paid and zero-total sales still require a customer", () => {
   assert.equal(
-    walkInPaymentError({
+    customerPaymentError({
       kind: "sale",
       customerId: "",
       total: 1048.95,
       paid: 500 + 548.95,
     }),
-    "",
+    "Create or select a customer before billing",
   );
   assert.equal(
-    walkInPaymentError({ kind: "sale", customerId: "", total: 0, paid: 0 }),
-    "",
+    customerPaymentError({ kind: "sale", customerId: "", total: 0, paid: 0 }),
+    "Create or select a customer before billing",
   );
 });

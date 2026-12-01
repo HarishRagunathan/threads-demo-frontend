@@ -25,7 +25,9 @@ export function HeldBillsDialog({
         held.data.map((h) => (
           <div className="held-row" key={h.id}>
             <div>
-              <strong>{h.label} ? {fmt(h.data.total||0)}</strong>
+              <strong>
+                {h.label} ? {fmt(h.data.total || 0)}
+              </strong>
               <small>
                 {date(h.created_at)} · {h.data.items.length} lines
               </small>
@@ -39,7 +41,7 @@ export function HeldBillsDialog({
                 setParty(h.data.customer_id || "");
                 setHeldId(h.id);
                 setPayments([{ method: "Cash", amount: "", reference: "" }]);
-                submissionKey.current = uid();
+                submissionKey.current = h.data.idempotency_key || uid();
                 restore?.(h.data);
                 setShowHeld(false);
               }}

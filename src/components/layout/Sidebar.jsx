@@ -5,10 +5,23 @@ import { api } from "../../lib/api.js";
 import { LogOut } from "lucide-react";
 import React from "react";
 
-export function Sidebar({ mobile, user, go, page, setUser, collapsed, toggle }) {
+export function Sidebar({
+  mobile,
+  user,
+  go,
+  page,
+  setUser,
+  collapsed,
+  toggle,
+}) {
   return (
     <aside className={mobile ? "sidebar open" : "sidebar"}>
-      <button className="brand" onClick={toggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed}>
+      <button
+        className="brand"
+        onClick={toggle}
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        aria-expanded={!collapsed}
+      >
         <span className="brand-icon">
           t<span>l</span>
         </span>

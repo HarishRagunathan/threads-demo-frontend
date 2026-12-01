@@ -9,12 +9,8 @@ export function resolvePayments(payments, total, automatic) {
   ];
 }
 
-export function walkInPaymentError({ kind, customerId, total, paid }) {
-  if (
-    kind === "sale" &&
-    !customerId &&
-    Math.round(paid * 100) < Math.round(total * 100)
-  )
-    return "Walk-in bills must be paid in full. Use “Fill full amount” or complete the split payment.";
-  return "";
+export function customerPaymentError({ kind, customerId }) {
+  return kind === "sale" && !customerId
+    ? "Create or select a customer before billing"
+    : "";
 }

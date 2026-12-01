@@ -16,10 +16,10 @@ import { Reports } from "../features/reports/ReportsPage.jsx";
 import { SettingsPage } from "../features/settings/SettingsPage.jsx";
 import { Staff } from "../features/staff/StaffPage.jsx";
 import { Shifts } from "../features/shifts/ShiftsPage.jsx";
-import { RateStickersPage } from "../features/barcodes/RateStickersPage.jsx";
+import { BillingSetup } from "../features/settings/BillingSetup.jsx";
 
 export const pages = {
-  stickers: RateStickersPage,
+  billingSetup: BillingSetup,
   customers: CustomersPage,
   suppliers: SuppliersPage,
   categories: CategoriesPage,

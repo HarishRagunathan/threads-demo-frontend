@@ -18,10 +18,17 @@ export function ProductFormDialog({
   brands,
   formError,
   busy,
+  adjustment = false,
 }) {
   return (
     <Modal
-      title={edit.id ? "Edit product" : "Add a new product"}
+      title={
+        edit.id
+          ? "Edit product"
+          : adjustment
+            ? "Adjustment Product"
+            : "Add a new product"
+      }
       onClose={() => setEdit(null)}
       wide
     >
@@ -30,10 +37,18 @@ export function ProductFormDialog({
           e.preventDefault();
           setBusy(true);
           try {
-            await api("/products" + (edit.id ? "/" + edit.id : ""), {
-              method: edit.id ? "PUT" : "POST",
-              body: { ...edit, unit:edit.unit||"Pcs",meter:edit.meter ? Number(edit.meter):null },
-            });
+            await api(
+              (adjustment ? "/adjustment-products" : "/products") +
+                (edit.id ? "/" + edit.id : ""),
+              {
+                method: edit.id ? "PUT" : "POST",
+                body: {
+                  ...edit,
+                  unit: edit.unit || "Pcs",
+                  meter: edit.meter ? Number(edit.meter) : null,
+                },
+              },
+            );
             setEdit(null);
             load();
             notify("Product saved");
@@ -89,9 +104,15 @@ export function ProductFormDialog({
                       : e.target.value,
                   })
                 }
-                required={["name", "category_id", "barcode", "opening_stock", "gst_rate", "purchase_price", "selling_price"].includes(
-                  key,
-                )}
+                required={[
+                  "name",
+                  "category_id",
+                  "barcode",
+                  "opening_stock",
+                  "gst_rate",
+                  "purchase_price",
+                  "selling_price",
+                ].includes(key)}
                 min={type === "number" ? 0 : undefined}
                 step={type === "number" ? "0.01" : undefined}
               />

@@ -31,7 +31,6 @@ export const nav = [
     "Manage",
     [
       ["products", "Products", Shirt, null],
-      ["stickers", "Rate Sticker", Tag, "admin"],
       ["inventory", "Inventory", Boxes, "stock"],
       ["sales", "Sales & invoices", Receipt, "sales"],
       ["purchases", "Purchases", ShoppingBag, "purchases"],
@@ -52,6 +51,7 @@ export const nav = [
     [
       ["categories", "Categories", Tag, "products"],
       ["brands", "Brands", Building2, "products"],
+      ["billingSetup", "Billing setup", Receipt, "admin"],
       ["staff", "Staff & access", ShieldCheck, "admin"],
       ["shifts", "My shifts", Clock, "sales"],
       ["audit", "Activity log", FileClock, "admin"],

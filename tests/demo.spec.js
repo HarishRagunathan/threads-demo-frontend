@@ -34,10 +34,9 @@ test("administrator can navigate the connected demo and build a bill", async ({
     ["Inventory", "Inventory, in balance."],
     ["Customers", "Customers"],
     ["Suppliers", "Suppliers"],
-    ["Sales & invoices", "Every sale, accounted for."],
-    ["Purchases", "Purchases & receiving."],
-    ["Returns & refunds", "Returns & refunds"],
-    ["Payments", "Payment ledger"],
+    ["Sales & invoices", "Sales & Invoices"],
+    ["Purchases", "Purchases"],
+    ["Sales Return", "Sales Return"],
     ["Expenses", "Expenses"],
     ["Reports", "The bigger picture."],
     ["Categories", "Categories"],
@@ -69,11 +68,11 @@ test("administrator can navigate the connected demo and build a bill", async ({
     page.getByLabel("Customer (optional for full payment)"),
   ).toHaveValue("");
   await expect(page.getByLabel("Payment amount")).not.toHaveValue("");
-  await page.getByRole("button", { name: "Review sale" }).click();
+  await page.getByRole("button", { name: "Print & Confirm Bill" }).click();
   await expect(
-    page.getByRole("heading", { name: "Confirm sale" }),
+    page.getByRole("heading", { name: "Print & Confirm Bill" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "Edit Bill", exact: true }).click();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: "artifacts/pos.png",
@@ -101,8 +100,8 @@ test("administrator can navigate the connected demo and build a bill", async ({
     animations: "disabled",
   });
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.getByRole("button", { name: "Review sale" }).click();
-  await page.getByRole("button", { name: "Confirm & complete" }).click();
+  await page.getByRole("button", { name: "Print & Confirm Bill" }).click();
+  await page.getByRole("button", { name: "Confirm & Print" }).click();
   await expect(
     page.getByText("DEMO · NOT A TAX INVOICE", { exact: true }),
   ).toBeVisible();

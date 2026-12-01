@@ -22,13 +22,13 @@ test("walk-in scan-only billing autofills payment, rejects intentional underpaym
     .getByRole("button", { name: "Point of sale" })
     .click();
   await expect(page.locator(".catalog-card")).toHaveCount(0);
-  await expect(page.locator(".cart-item")).toHaveCount(0);
+  await expect(page.locator(".pos-product-table tbody tr")).toHaveCount(0);
   await expect(
     page.getByText("Oxford Cotton Shirt", { exact: true }),
   ).toHaveCount(0);
   const scanner = page.getByPlaceholder("Scan barcode / product code");
   await scanner.fill("PRD-0001");
-  await expect(page.locator(".cart-item")).toHaveCount(1);
+  await expect(page.locator(".pos-product-table tbody tr")).toHaveCount(1);
   const payment = page.getByLabel("Payment amount", { exact: true });
   await expect(payment).not.toHaveValue("");
   const firstAmount = Number(await payment.inputValue());
@@ -36,24 +36,24 @@ test("walk-in scan-only billing autofills payment, rejects intentional underpaym
   await page.getByLabel("Payment method", { exact: true }).selectOption("Card");
   await scanner.fill("PRD-0001");
   await expect(
-    page.locator(".cart-items").getByLabel("Qty", { exact: true }),
+    page.locator(".pos-product-table").getByLabel("Qty", { exact: true }),
   ).toHaveValue("2");
   await expect(payment).toHaveValue(
     String(Math.round(firstAmount * 200) / 100),
   );
   await page
-    .locator(".cart-items")
-    .getByLabel("Discount ₹", { exact: true })
+    .locator(".pos-product-table")
+    .getByLabel("Discount", { exact: true })
     .fill("10");
   await expect
     .poll(async () => Number(await payment.inputValue()))
     .toBeLessThan(firstAmount * 2);
   await payment.fill("100");
-  await page.getByRole("button", { name: "Review sale", exact: true }).click();
+  await page.getByRole("button", { name: "Print & Confirm Bill", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText(
     "Walk-in bills must be paid in full",
   );
-  await expect(page.getByRole("heading", { name: "Confirm sale" })).toHaveCount(
+  await expect(page.getByRole("heading", { name: "Print & Confirm Bill" })).toHaveCount(
     0,
   );
   await page
@@ -75,14 +75,14 @@ test("walk-in scan-only billing autofills payment, rejects intentional underpaym
   await expect(
     page.getByLabel("Customer (optional for full payment)"),
   ).toHaveValue("");
-  await page.getByRole("button", { name: "Review sale", exact: true }).click();
+  await page.getByRole("button", { name: "Print & Confirm Bill", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Confirm sale" }),
+    page.getByRole("heading", { name: "Print & Confirm Bill" }),
   ).toBeVisible();
   const responsePromise = page.waitForResponse(
     (r) => r.url() === api + "/documents" && r.request().method() === "POST",
   );
-  await page.getByRole("button", { name: "Confirm & complete" }).click();
+  await page.getByRole("button", { name: "Confirm & Print" }).click();
   const response = await responsePromise;
   const document = await response.json();
   expect(response.status(), JSON.stringify(document)).toBe(200);

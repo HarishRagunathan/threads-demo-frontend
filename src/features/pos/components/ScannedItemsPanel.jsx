@@ -1,3 +1,4 @@
+import { fmt } from "../../../lib/format.js";
 import React from "react";
 import { BarcodeBillingInput } from "./BarcodeBillingInput.jsx";
 import { CartItems } from "./CartItems.jsx";
@@ -31,6 +32,22 @@ export function ScannedItemsPanel({
           {cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0)}{" "}
           pieces
         </span>
+      </div>
+      <div className="detail-grid checkout-body">
+        <div>
+          <small>Product count</small>
+          <strong>{cart.length}</strong>
+        </div>
+        <div>
+          <small>Total quantity</small>
+          <strong>
+            {cart.reduce((s, i) => s + Number(i.quantity || 0), 0)}
+          </strong>
+        </div>
+        <div>
+          <small>Products total (incl. GST)</small>
+          <strong>{fmt(lines.reduce((s, i) => s + i.total, 0))}</strong>
+        </div>
       </div>
       <div className="scanned-items-body">
         <CartItems

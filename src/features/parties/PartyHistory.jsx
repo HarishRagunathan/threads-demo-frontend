@@ -19,6 +19,17 @@ export function PartyHistory({ party, kind, onClose }) {
     <Modal title={party.name + " · Transaction history"} onClose={onClose} wide>
       <ErrorBox error={error} />
       <div className="info-note">
+        Total purchased:{" "}
+        <strong>
+          {fmt(
+            rows
+              .filter((r) => r.status === "completed")
+              .reduce((s, r) => s + Number(r.total), 0),
+          )}
+        </strong>{" "}
+        ? {rows.filter((r) => r.status === "completed").length} bills
+      </div>
+      <div className="info-note">
         Outstanding balance:{" "}
         <strong>
           {fmt(
@@ -29,6 +40,7 @@ export function PartyHistory({ party, kind, onClose }) {
                   s +
                   Number(r.total) -
                   Number(r.returned_amount) -
+                  Number(r.return_credit || 0) -
                   Number(r.paid),
                 0,
               ),

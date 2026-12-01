@@ -16,8 +16,8 @@ import { Button } from "../../components/ui/Button.jsx";
 import { api } from "../../lib/api.js";
 import { Field } from "../../components/ui/Field.jsx";
 
-export function Invoice({ id, onClose, initialAction }) {
-  const { settings, user, notify } = useApp(),
+export function Invoice({ id, onClose, initialAction, inline = false }) {
+  const { settings, user, notify, go } = useApp(),
     { data: d, loading, error, load } = useData("/documents/" + id);
   const [action, setAction] = useState(null),
     [form, setForm] = useState({}),
@@ -28,8 +28,13 @@ export function Invoice({ id, onClose, initialAction }) {
   const receiptRef = useRef(null);
   const [exporting, setExporting] = useState(false);
   const [paper, setPaper] = useState(null);
-  const autoOutput=useRef(false);
-  useEffect(()=>{if(d&&initialAction&&!autoOutput.current){autoOutput.current=true;outputInvoice(initialAction);}},[d]);
+  const autoOutput = useRef(false);
+  useEffect(() => {
+    if (d && initialAction && !autoOutput.current) {
+      autoOutput.current = true;
+      outputInvoice(initialAction);
+    }
+  }, [d]);
   if (loading && !d)
     return (
       <Modal title="Invoice" onClose={onClose}>
@@ -47,7 +52,10 @@ export function Invoice({ id, onClose, initialAction }) {
       0,
     ),
     returned = d.returns.reduce((s, r) => s + Number(r.amount), 0),
-    due = d.status === "cancelled" ? 0 : Number(d.total) - Number(d.return_credit||0) - returned - paid;
+    due =
+      d.status === "cancelled"
+        ? 0
+        : Number(d.total) - Number(d.return_credit || 0) - returned - paid;
   const open = (a) => {
     actionKey.current = uid();
     setAction(a);
@@ -64,7 +72,7 @@ export function Invoice({ id, onClose, initialAction }) {
   };
   const outputSettings = {
     ...settings,
-    ...(d.shop_snapshot||{}),
+    ...(d.shop_snapshot || {}),
     paper: paper || settings.paper || "A4",
   };
   const outputInvoice = async (mode) => {
@@ -89,8 +97,20 @@ export function Invoice({ id, onClose, initialAction }) {
       setExporting(false);
     }
   };
+  const Frame = inline ? "section" : Modal;
   return (
-    <Modal title={d.number} onClose={onClose} wide>
+    <Frame
+      {...(inline
+        ? { className: "panel checkout-body" }
+        : {
+            title:
+              d.kind === "purchase"
+                ? "Purchase Bill Details - " + d.number
+                : d.number,
+            onClose,
+            wide: true,
+          })}
+    >
       <ErrorBox error={error} />
       <div className="invoice-output-options">
         <Field
@@ -110,6 +130,23 @@ export function Invoice({ id, onClose, initialAction }) {
       </div>
       <InvoicePayments d={d} />
       <div className="modal-actions wrap">
+        {d.kind === "sale" &&
+          d.status === "completed" &&
+          !d.returns.length &&
+          !Number(d.return_credit) &&
+          can(user, "sales") && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                sessionStorage.setItem("edit-bill", String(d.id));
+                onClose();
+                go("pos");
+                window.dispatchEvent(new Event("edit-bill"));
+              }}
+            >
+              Edit bill
+            </Button>
+          )}
         {can(user, "reprint") && (
           <>
             <Button
@@ -127,8 +164,21 @@ export function Invoice({ id, onClose, initialAction }) {
             >
               Print Bill
             </Button>
-            <Button variant="secondary" disabled={exporting} onClick={()=>outputInvoice('copy')}>Copy Bill</Button>
-            <Button variant="secondary" onClick={()=>receiptRef.current.scrollIntoView({behavior:'smooth'})}>View Full Bill</Button>
+            <Button
+              variant="secondary"
+              disabled={exporting}
+              onClick={() => outputInvoice("copy")}
+            >
+              Copy Bill
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                receiptRef.current.scrollIntoView({ behavior: "smooth" })
+              }
+            >
+              View Full Bill
+            </Button>
           </>
         )}
         {d.status === "completed" && (
@@ -140,7 +190,19 @@ export function Invoice({ id, onClose, initialAction }) {
             )}
             {can(user, d.kind === "sale" ? "returns" : "purchases") &&
               d.items.some((i) => i.returned < i.quantity) && (
-                <Button variant="secondary" onClick={() => open("returns")}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    if (d.kind === "sale") {
+                      sessionStorage.setItem(
+                        "return-original-number",
+                        d.number,
+                      );
+                      onClose();
+                      go("returns");
+                    } else open("returns");
+                  }}
+                >
                   Return items
                 </Button>
               )}
@@ -170,6 +232,6 @@ export function Invoice({ id, onClose, initialAction }) {
           formError={formError}
         />
       )}
-    </Modal>
+    </Frame>
   );
 }

@@ -75,7 +75,7 @@ test("each product has downloadable barcode labels and exact repeated retail sca
   await scanner.fill(product.barcode);
   await expect(page.getByText("1 items in your basket")).toBeVisible();
   const quantity = page
-    .locator(".cart-items")
+    .locator(".pos-product-table")
     .getByLabel("Qty", { exact: true });
   await quantity.fill("2");
   await scanner.fill(product.barcode);
@@ -95,7 +95,7 @@ test("each product has downloadable barcode labels and exact repeated retail sca
     0,
   );
   await expect(page.locator(".catalog-card")).toHaveCount(0);
-  await expect(page.locator(".cart-item")).toHaveCount(1);
+  await expect(page.locator(".pos-product-table tbody tr")).toHaveCount(1);
   await page.screenshot({
     path: "artifacts/retail-scanning.png",
     fullPage: true,
@@ -131,7 +131,7 @@ test("invoice direct downloads and browser printing contain one receipt without 
       window.__printRequested = true;
     };
   });
-  await page.getByRole("button", { name: "Print receipt" }).click();
+  await page.getByRole("button", { name: "Print Bill" }).click();
   await expect
     .poll(() => page.evaluate(() => window.__printRequested))
     .toBe(true);

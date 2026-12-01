@@ -34,7 +34,10 @@ export function App() {
   }, []);
   useEffect(() => {
     api("/auth/me")
-      .then((u) => { setUser(u); setPage(u.role === "admin" ? "dashboard" : "pos"); })
+      .then((u) => {
+        setUser(u);
+        setPage(u.role === "admin" ? "dashboard" : "pos");
+      })
       .catch(() => {})
       .finally(() => setReady(true));
   }, []);

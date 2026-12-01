@@ -1,7 +1,13 @@
 import { X } from "lucide-react";
 import React from "react";
 
-export function Modal({ title, children, onClose, wide = false }) {
+export function Modal({
+  title,
+  children,
+  onClose,
+  wide = false,
+  drawer = false,
+}) {
   return (
     <div
       className="overlay"
@@ -11,7 +17,7 @@ export function Modal({ title, children, onClose, wide = false }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={"modal " + (wide ? "wide" : "")}
+        className={"modal " + (wide ? "wide" : "") + (drawer ? " drawer" : "")}
       >
         <header>
           <h2>{title}</h2>

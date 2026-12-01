@@ -36,29 +36,38 @@ export function InvoiceItems({ items, thermal = false }) {
     <table className="receipt-items">
       <thead>
         <tr>
-          <th>Product / code</th>
-          <th>Size</th>
-          <th>Qty (pcs)</th>
-          <th>Unit price</th>
-          <th>Discount</th>
+          <th>S.No.</th>
+          <th>Item Description</th>
+          <th>Meter</th>
+          <th>Quantity</th>
+          <th>Price / Meter (INR)</th>
+          <th>Disc %</th>
           <th>Demo GST</th>
           <th>Total</th>
         </tr>
       </thead>
       <tbody>
-        {items.map((i) => (
+        {items.map((i, n) => (
           <tr key={i.id}>
+            <td>{n + 1}</td>
             <td>
               <strong>{i.product_name}</strong>
               <small>{i.product_code}</small>
             </td>
-            <td>{i.size || "—"}</td>
+            <td>{Number(i.meter || 1).toFixed(3)}</td>
             <td>
               {i.quantity}
               {i.returned > 0 && <small>{i.returned} returned</small>}
             </td>
-            <td>{fmt(i.price)}</td>
-            <td>{fmt(i.discount)}</td>
+            <td>{fmt(Number(i.price) / Number(i.meter || 1))}</td>
+            <td>
+              {i.price * i.quantity
+                ? ((Number(i.discount) * 100) / (i.price * i.quantity)).toFixed(
+                    2,
+                  )
+                : 0}
+              %
+            </td>
             <td>
               {i.gst_rate}%<small>{fmt(i.tax)}</small>
             </td>

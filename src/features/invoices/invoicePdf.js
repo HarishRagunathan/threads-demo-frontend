@@ -60,7 +60,15 @@ export function buildInvoicePdf(invoice, settings, duplicate = false) {
       `${invoice.kind === "sale" ? "Customer" : "Supplier"}: ${invoice.party || "Walk-in customer"}`,
       9,
     );
-    if(invoice.mobile||invoice.party_snapshot?.mobile)text("Mobile: "+(invoice.mobile||invoice.party_snapshot.mobile),8);
+    if (invoice.mobile || invoice.party_snapshot?.mobile)
+      text("Mobile: " + (invoice.mobile || invoice.party_snapshot.mobile), 8);
+    if (invoice.shop_snapshot?.billing) {
+      const b = invoice.shop_snapshot.billing;
+      text(
+        `Bill date: ${invoice.bill_date?.slice(0, 10) || ""} | Type: ${b.bill_type} | Counter: ${b.counter} | Cashier: ${b.cashier}`,
+        8,
+      );
+    }
     if (invoice.staff) text("Billed by: " + invoice.staff, 8);
     if (invoice.reference) text("Reference: " + invoice.reference, 8);
     if (settings.gstin) text("Demo GSTIN: " + settings.gstin, 8);
@@ -72,10 +80,10 @@ export function buildInvoicePdf(invoice, settings, duplicate = false) {
           ? ["Item / Qty / Unit price", "Total (INR)"]
           : [
               "Product / code",
-              "HSN",
+              "Meter",
               "Qty",
-              "Unit price",
-              "Discount",
+              "Price / meter",
+              "Disc %",
               "Demo GST",
               "Total",
             ],
@@ -88,10 +96,10 @@ export function buildInvoicePdf(invoice, settings, duplicate = false) {
             ]
           : [
               `${i.product_name}\n${i.product_code}${i.returned ? `\nReturned: ${i.returned} pc` : ""}`,
-              i.hsn || "-",
-              `${i.quantity} pc`,
-              amount(i.price),
-              amount(i.discount),
+              Number(i.meter || 1).toFixed(3),
+              `${i.quantity} ${i.unit || "Pcs"}`,
+              amount(Number(i.price) / Number(i.meter || 1)),
+              `${i.price * i.quantity ? ((Number(i.discount) * 100) / (i.price * i.quantity)).toFixed(2) : 0}%`,
               `${i.gst_rate}%\n${amount(i.tax)}`,
               amount(i.total),
             ],
@@ -127,10 +135,10 @@ export function buildInvoicePdf(invoice, settings, duplicate = false) {
             ["Demo CGST", half],
             ["Demo SGST", Number(invoice.tax) - half],
           ]),
-      ["Discount", -Number(invoice.bill_discount||0)],
-      ["Round Off", invoice.round_off||0],
+      ["Discount", -Number(invoice.bill_discount || 0)],
+      ["Round Off", invoice.round_off || 0],
       ["Total", invoice.total],
-      ["Return Bill Adjustment", -Number(invoice.return_credit||0)],
+      ["Return Bill Adjustment", -Number(invoice.return_credit || 0)],
       ["Returns", returned],
       ["Net payments", paid],
       ["Balance due", due],
@@ -160,11 +168,22 @@ export function buildInvoicePdf(invoice, settings, duplicate = false) {
       ...new Set(invoice.payments.map((p) => p.method)),
     ].join(", ");
     if (paymentMethods) text("Payment records: " + paymentMethods, 8);
-    if(upiUri(invoice)) {
-      if(y+55>pdf.internal.pageSize.getHeight()-margin){pdf.addPage();y=margin;}
-      text('Payment Mode: UPI | '+invoice.upi.id,8);
-      pdf.addImage(qrData(upiUri(invoice)),'PNG',margin,y,35,35);y+=38;
-      for(const p of invoice.payments.filter(p=>p.method==='UPI'))text('Transaction ID: '+(p.reference||'Not supplied')+' | Recorded: '+amount(p.amount),8);
+    if (upiUri(invoice)) {
+      if (y + 55 > pdf.internal.pageSize.getHeight() - margin) {
+        pdf.addPage();
+        y = margin;
+      }
+      text("Payment Mode: UPI | " + invoice.upi.id, 8);
+      pdf.addImage(qrData(upiUri(invoice)), "PNG", margin, y, 35, 35);
+      y += 38;
+      for (const p of invoice.payments.filter((p) => p.method === "UPI"))
+        text(
+          "Transaction ID: " +
+            (p.reference || "Not supplied") +
+            " | Recorded: " +
+            amount(p.amount),
+          8,
+        );
     }
     text(settings.footer || "Thank you for shopping with us.", 8);
     text("Client demo only. No actual payment processing.", 7);

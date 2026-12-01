@@ -41,7 +41,7 @@ test("topbar appearance changes palette, persists preferences, follows system an
   await page.screenshot({ path: "artifacts/theme-dark.png", fullPage: true });
   await page.locator('nav').getByRole('button',{name:'Point of sale'}).click();
   await page.getByPlaceholder('Scan barcode / product code').fill('PRD-0001');
-  await expect(page.locator('.cart-item')).toHaveCount(1);
+  await expect(page.locator('.pos-product-table tbody tr')).toHaveCount(1);
   await page.screenshot({path:'artifacts/theme-dark-billing.png',fullPage:true,animations:'disabled'});
   await page.reload();
   await expect(

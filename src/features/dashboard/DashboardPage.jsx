@@ -1,4 +1,5 @@
 import { QuickActions } from "./components/QuickActions.jsx";
+import { exportExcel } from "../../lib/export.js";
 import { SalesPerformance } from "./components/SalesPerformance.jsx";
 import { DashboardStats } from "./components/DashboardStats.jsx";
 import { useApp } from "../../context/AppContext.jsx";
@@ -31,7 +32,12 @@ export function Dashboard() {
   const { user, go } = useApp();
   const [day, setDay] = useState(today());
   const [historical, setHistorical] = useState(false);
-  useEffect(() => { const timer = setInterval(() => { if (!historical) setDay(today()); }, 1000); return () => clearInterval(timer); }, [historical]);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!historical) setDay(today());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [historical]);
   const { data, loading, error } = useLiveData("/dashboard?date=" + day);
   if (loading && !data) return <Loading />;
   if (error) return <ErrorBox error={error} />;
@@ -40,14 +46,39 @@ export function Dashboard() {
   const s = data.summary;
   const admin = user.role === "admin" || can(user, "reports");
   const cards = [
-    [historical ? "Sales" : "Today's Sales", s.sales, Receipt, `${s.bills} completed bills`],
-    [historical ? "Profit" : "Today's Profit", s.profit, Wallet, "Sales excluding tax less recorded product cost"],
-    [historical ? "Average Bill Value" : "Today's Average Bill Value", s.average_bill, ShoppingBag, "Sales divided by completed bills"],
-    [historical ? "Total Customers" : "Total Customers Today", s.customers, Truck, `${s.new_customers} new · ${s.returning_customers} returning · ${s.walk_ins} walk-in visits`, true],
+    [
+      historical ? "Sales" : "Today's Sales",
+      s.sales,
+      Receipt,
+      `${s.bills} completed bills`,
+    ],
+    [
+      historical ? "Profit" : "Today's Profit",
+      s.profit,
+      Wallet,
+      "Sales excluding tax less recorded product cost",
+    ],
+    [
+      historical ? "Average Bill Value" : "Today's Average Bill Value",
+      s.average_bill,
+      ShoppingBag,
+      "Sales divided by completed bills",
+    ],
+    [
+      historical ? "Total Customers" : "Total Customers Today",
+      s.customers,
+      Truck,
+      `${s.new_customers} new · ${s.returning_customers} returning · ${s.walk_ins} walk-in visits`,
+      true,
+    ],
   ];
   const chart = data.chart.map((entry) => ({
-    label: new Date(entry.day.slice(0, 10) + "T12:00:00+05:30")
-      .toLocaleDateString("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" }),
+    label: new Date(
+      entry.day.slice(0, 10) + "T12:00:00+05:30",
+    ).toLocaleDateString("en-IN", {
+      weekday: "short",
+      timeZone: "Asia/Kolkata",
+    }),
     total: Number(entry.total),
   }));
   const max = Math.max(...chart.map((c) => c.total), 100);
@@ -62,7 +93,12 @@ export function Dashboard() {
           type="date"
           value={day}
           max={today()}
-          onChange={(e) => { if (e.target.value) { setDay(e.target.value); setHistorical(e.target.value !== today()); } }}
+          onChange={(e) => {
+            if (e.target.value) {
+              setDay(e.target.value);
+              setHistorical(e.target.value !== today());
+            }
+          }}
         />
         {can(user, "sales") && (
           <Button icon={Plus} onClick={() => go("pos")}>
@@ -72,6 +108,23 @@ export function Dashboard() {
       </PageTitle>
       <ErrorBox error={error} />
       <DashboardStats cards={cards} />
+      <div className="toolbar">
+        <span>
+          {data.finalized_at ? "Final daily report" : "Live daily performance"}{" "}
+          · {day}
+        </span>
+        <Button
+          variant="secondary"
+          onClick={() =>
+            exportExcel(
+              [{ date: day, ...s, finalized_at: data.finalized_at || "Live" }],
+              "daily-report-" + day,
+            )
+          }
+        >
+          Download Daily Report
+        </Button>
+      </div>
       <div className="dashboard-grid">
         <SalesPerformance chart={chart} max={max} />
         <QuickActions user={user} go={go} />

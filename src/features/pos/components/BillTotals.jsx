@@ -1,14 +1,20 @@
 import { fmt } from "../../../lib/format.js";
 import React from "react";
 
-export function BillTotals({ subtotal, settings, tax, total }) {
+export function BillTotals({
+  subtotal,
+  settings,
+  tax,
+  total,
+  hideTax = false,
+}) {
   return (
     <div className="bill-totals">
       <div>
         <span>Taxable subtotal</span>
         <span>{fmt(subtotal)}</span>
       </div>
-      {settings.tax_mode === "inter" ? (
+      {hideTax ? null : settings.tax_mode === "inter" ? (
         <div>
           <span>Demo IGST</span>
           <span>{fmt(tax)}</span>
