@@ -431,12 +431,14 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
         </ol>
       )}
       {step === 2 && (
-        <section className="panel checkout-body">
-          <h2>Bill generated successfully</h2>
-          <p>View your bill, download a PDF, or edit the bill.</p>
-          <Button onClick={() => setInvoice(billInfo?.completedId)}>
-            View / download bill
-          </Button>
+        <section className="bill-success-banner">
+          <div className="bill-success-icon" aria-hidden="true">
+            {"\u2713"}
+          </div>
+          <div>
+            <h2>Bill generated successfully</h2>
+            <p>Your bill is saved. Download a copy or start your next sale.</p>
+          </div>
           <Button
             variant="secondary"
             onClick={() => {
@@ -446,6 +448,11 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
           >
             New bill
           </Button>
+          {!invoice && (
+            <Button onClick={() => setInvoice(billInfo?.completedId)}>
+              View bill
+            </Button>
+          )}
         </section>
       )}
       <div hidden={step !== 1}>
@@ -714,7 +721,10 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
                   user={user}
                 />
               )}
-              <details className="billing-adjustments" open={kind === "purchase" ? true : undefined}>
+              <details
+                className="billing-adjustments"
+                open={kind === "purchase" ? true : undefined}
+              >
                 <summary>Discount, rounding and return credit</summary>
                 <div className="adjustment-fields">
                   <Field
@@ -786,7 +796,10 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
                 tax={tax}
                 total={total}
               />
-              <details className="billing-payment" open={kind === "purchase" ? true : undefined}>
+              <details
+                className="billing-payment"
+                open={kind === "purchase" ? true : undefined}
+              >
                 <summary>Payment details</summary>
                 {editing ? (
                   <p>

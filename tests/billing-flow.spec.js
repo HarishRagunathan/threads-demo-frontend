@@ -196,7 +196,7 @@ test("customer-required billing, remembered selections, generated bill and edit"
   await page
     .locator("section")
     .filter({
-      has: page.getByRole("heading", { name: "Cashier name", exact: true }),
+      has: page.getByRole("heading", { name: "Cashiers", exact: true }),
     })
     .getByRole("button", { name: "Add", exact: true })
     .click();
