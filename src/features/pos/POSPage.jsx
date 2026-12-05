@@ -17,13 +17,13 @@ import { fmt, today, uid } from "../../lib/format.js";
 import { api } from "../../lib/api.js";
 import { PageTitle } from "../../components/ui/PageTitle.jsx";
 import { Button } from "../../components/ui/Button.jsx";
-import { Pause, ShoppingBag, ArrowUpRight } from "lucide-react";
+import { Pause, ShoppingBag, ArrowUpRight, Receipt } from "lucide-react";
 import { ErrorBox } from "../../components/ui/ErrorBox.jsx";
 import { Field } from "../../components/ui/Field.jsx";
 import { Invoice } from "../invoices/InvoiceDialog.jsx";
 
 export function POS({ kind = "sale", embedded = false, onComplete }) {
-  const { settings, notify, user } = useApp(),
+  const { settings, notify, user, go } = useApp(),
     products = useData("/products"),
     parties = useData(kind === "sale" ? "/customers" : "/suppliers"),
     held = useData("/held");
@@ -407,6 +407,15 @@ export function POS({ kind = "sale", embedded = false, onComplete }) {
           >
             Held bills ({held.data?.length || 0})
           </Button>
+          {kind === "sale" && can(user, "sales") && (
+            <Button
+              variant="secondary"
+              icon={Receipt}
+              onClick={() => go("sales")}
+            >
+              Sales & invoices
+            </Button>
+          )}
         </PageTitle>
       )}
       <ErrorBox
